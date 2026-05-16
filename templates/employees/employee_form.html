@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Employee - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2>{{ action }} Employee</h2>
+        <p class="text-muted mb-0">{% if action == 'Create' %}Add a new employee to your team{% else %}Update employee information{% endif %}</p>
+    </div>
+    <a href="{% url 'employee_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Back to Employees
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-person-vcard me-2"></i>Employee Information</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">First Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                <input type="text" name="first_name" value="{{ employee.first_name|default:'' }}" class="form-control" placeholder="Enter first name" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                <input type="text" name="last_name" value="{{ employee.last_name|default:'' }}" class="form-control" placeholder="Enter last name" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input type="email" name="email" value="{{ employee.email|default:'' }}" class="form-control" placeholder="Enter email address" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                                <input type="text" name="phone_number" value="{{ employee.phone_number|default:'' }}" class="form-control" placeholder="Enter phone number" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Position</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-briefcase"></i></span>
+                                <input type="text" name="position" value="{{ employee.position|default:'' }}" class="form-control" placeholder="Enter position" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Salary</label>
+                            <div class="input-group">
+                                <span class="input-group-text">USD</span>
+                                <input type="number" name="salary" value="{{ employee.salary|default:'' }}" class="form-control" placeholder="0.00 USD" step="0.01" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Hire Date</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-calendar3"></i></span>
+                            <input type="date" name="hire_date" value="{{ employee.hire_date|default:'' }}" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-2"></i>Save Employee
+                        </button>
+                        <a href="{% url 'employee_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-lightbulb me-2"></i>Tips</h5>
+            </div>
+            <div class="card-body">
+                <div class="tip-item mb-3">
+                    <h6><i class="bi bi-check-circle text-success me-1"></i>Personal Info</h6>
+                    <small class="text-muted">Ensure the employee's name is correctly spelled.</small>
+                </div>
+                <div class="tip-item mb-3">
+                    <h6><i class="bi bi-check-circle text-success me-1"></i>Contact Details</h6>
+                    <small class="text-muted">Use a valid email for company communications.</small>
+                </div>
+                <div class="tip-item mb-3">
+                    <h6><i class="bi bi-check-circle text-success me-1"></i>Position</h6>
+                    <small class="text-muted">Enter the official job title of the employee.</small>
+                </div>
+                <div class="tip-item">
+                    <h6><i class="bi bi-check-circle text-success me-1"></i>Salary</h6>
+                    <small class="text-muted">Enter the annual salary amount.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card-header { border-bottom: 1px solid var(--card-border); }
+</style>
+{% endblock %}

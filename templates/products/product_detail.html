@@ -1,0 +1,285 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2>{{ product.name }}</h2>
+        <p class="text-muted mb-0">Product Details</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'product_detail_print' product.pk %}" class="btn btn-outline-secondary" target="_blank">
+            <i class="bi bi-printer me-1"></i>Print
+        </a>
+        {% if user.is_manager %}
+        <a href="{% url 'quick_stock_in' product.pk %}" class="btn btn-success">
+            <i class="bi bi-plus-lg me-1"></i>Stock In
+        </a>
+        <a href="{% url 'quick_stock_out' product.pk %}" class="btn btn-warning">
+            <i class="bi bi-dash-lg me-1"></i>Stock Out
+        </a>
+        <a href="{% url 'product_update' product.pk %}" class="btn btn-primary">
+            <i class="bi bi-pencil me-1"></i>Edit
+        </a>
+        {% endif %}
+        <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-box-seam me-2"></i>Stock Status</h5>
+            </div>
+            <div class="card-body text-center py-4">
+                <div class="stock-gauge mb-4">
+                    <canvas id="stockGauge"></canvas>
+                </div>
+                <div class="stock-quantity mb-3">
+                    <span class="display-4 fw-bold {% if product.is_low_stock %}text-danger{% else %}text-success{% endif %}">{{ product.quantity }}</span>
+                </div>
+                <h4 class="{% if product.is_low_stock %}text-danger{% else %}text-success{% endif %} mb-3">{{ product.stock_status }}</h4>
+                <div class="threshold-info">
+                    <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Low stock threshold: 5 units</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Product Information</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <tbody>
+                        <tr>
+                            <th width="35%">Product Name</th>
+                            <td><strong>{{ product.name }}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Description</th>
+                            <td>{{ product.description|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Category</th>
+                            <td><span class="badge bg-primary">{{ product.category.name|default:"-" }}</span></td>
+                        </tr>
+                        <tr>
+                            <th>Price</th>
+                            <td><strong class="text-success">${{ product.price }}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Supplier</th>
+                            <td>{{ product.supplier|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Created</th>
+                            <td><i class="bi bi-calendar3 me-1 text-muted"></i>{{ product.created_at|date:"F d, Y" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Last Updated</th>
+                            <td><i class="bi bi-clock me-1 text-muted"></i>{{ product.updated_at|date:"F d, Y" }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Stock Level Trend</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="stockTrendChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-arrow-left-right me-2"></i>Stock In vs Out</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="stockFlowChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header bg-transparent">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Stock History</h5>
+            <span class="badge bg-primary">{{ history|length }} records</span>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th class="text-end">Previous</th>
+                        <th class="text-end">Change</th>
+                        <th class="text-end">New Quantity</th>
+                        <th>Changed By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in history %}
+                    <tr>
+                        <td>{{ record.timestamp|date:"M d, Y H:i" }}</td>
+                        <td class="text-end">{{ record.previous_quantity }}</td>
+                        <td class="text-end">
+                            <span class="{% if record.change > 0 %}text-success fw-bold{% else %}text-danger fw-bold{% endif %}">
+                                {% if record.change > 0 %}+{% endif %}{{ record.change }}
+                            </span>
+                        </td>
+                        <td class="text-end"><strong>{{ record.quantity }}</strong></td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="user-avatar-sm me-2">{{ record.changed_by.username|slice:1|upper|default:"-" }}</div>
+                                {{ record.changed_by.username|default:"-" }}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center py-4 text-muted">No history available</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stock-quantity { font-size: 4rem; line-height: 1; }
+    .stock-gauge { position: relative; width: 150px; height: 150px; margin: 0 auto; }
+    .user-avatar-sm {
+        width: 28px;
+        height: 28px;
+        min-width: 28px;
+        background: linear-gradient(135deg, #e94560 0%, #dc2626 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 600;
+        font-size: 0.7rem;
+    }
+    .card-header { border-bottom: 1px solid var(--card-border); }
+    .text-success { color: #22c55e !important; }
+    .text-danger { color: #ef4444 !important; }
+    .table > :not(caption) > * > th {
+        background: var(--table-hover);
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+</style>
+
+<script>
+    let stockGauge, stockTrendChart, stockFlowChart;
+
+    function getChartColors() {
+        const isDark = document.body.getAttribute('data-theme') === 'dark';
+        return {
+            textColor: isDark ? '#e0e0e0' : '#1a1a2e',
+            gridColor: isDark ? '#2d2d3a' : '#e9ecef',
+            bgLight: isDark ? '#262642' : '#ffffff'
+        };
+    }
+
+    function initCharts() {
+        const { textColor, gridColor, bgLight } = getChartColors();
+        const stockHistory = JSON.parse('{{ history_json|safe }}');
+        const currentQty = {{ product.quantity }};
+        const lowThreshold = 5;
+
+        if (stockGauge) stockGauge.destroy();
+        stockGauge = new Chart(document.getElementById('stockGauge'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Current Stock', 'Available Space'],
+                datasets: [{
+                    data: [currentQty, Math.max(0, 100 - currentQty)],
+                    backgroundColor: currentQty <= lowThreshold ? ['#ef4444', bgLight] : ['#22c55e', bgLight],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                cutout: '70%',
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        if (stockHistory.length > 0) {
+            const sortedHistory = [...stockHistory].reverse();
+            const labels = sortedHistory.map(r => r.timestamp);
+            const quantities = sortedHistory.map(r => r.quantity);
+            const stockIn = sortedHistory.map(r => r.change > 0 ? r.change : 0);
+            const stockOut = sortedHistory.map(r => r.change < 0 ? Math.abs(r.change) : 0);
+
+            if (stockTrendChart) stockTrendChart.destroy();
+            stockTrendChart = new Chart(document.getElementById('stockTrendChart'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Stock Level',
+                        data: quantities,
+                        borderColor: '#e94560',
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false, labels: { color: textColor } } },
+                scales: {
+                    x: { ticks: { color: textColor }, grid: { color: gridColor } },
+                    y: { ticks: { color: textColor }, grid: { color: gridColor } }
+                }
+            }
+        });
+
+            if (stockFlowChart) stockFlowChart.destroy();
+            stockFlowChart = new Chart(document.getElementById('stockFlowChart'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { label: 'Stock In', data: stockIn, backgroundColor: '#22c55e' },
+                        { label: 'Stock Out', data: stockOut, backgroundColor: '#ef4444' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'top', labels: { color: textColor } } },
+                    scales: {
+                        x: { stacked: true, ticks: { color: textColor }, grid: { color: gridColor } },
+                        y: { stacked: true, ticks: { color: textColor }, grid: { color: gridColor } }
+                    }
+                }
+            });
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', initCharts);
+    window.addEventListener('pageshow', function() {
+        initCharts();
+    });
+</script>
+{% endblock %}

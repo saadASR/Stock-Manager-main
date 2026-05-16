@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Rapport des Mouvements de Stock</title>
+    <style>
+        @page { size: A4; margin: 1.5cm; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 11px; color: #2d3748; line-height: 1.4; }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 25px;
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+        .header-left h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+        .header-left p { font-size: 12px; opacity: 0.9; }
+        .header-right { text-align: right; font-size: 10px; opacity: 0.9; }
+        .header-logo { font-size: 32px; }
+        
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .summary-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .summary-card.primary {
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+            color: white;
+            border: none;
+        }
+        .summary-card.in { border-left: 4px solid #48bb78; }
+        .summary-card.out { border-left: 4px solid #fc8181; }
+        .summary-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; opacity: 0.7; }
+        .summary-value { font-size: 26px; font-weight: 700; }
+        .summary-card.primary .summary-value { color: white; }
+        .summary-card.in .summary-value { color: #38a169; }
+        .summary-card.out .summary-value { color: #e53e3e; }
+        
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #4299e1;
+        }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        thead { background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%); }
+        th { color: white; padding: 12px 10px; text-align: left; font-size: 10px; font-weight: 600; text-transform: uppercase; }
+        th.text-center { text-align: center; }
+        td { padding: 10px; border-bottom: 1px solid #e2e8f0; }
+        tr:hover { background: #f7fafc; }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 9px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-in { background: #c6f6d5; color: #22543d; }
+        .badge-out { background: #fed7d7; color: #742a2a; }
+        
+        .qty-in { color: #38a169; font-weight: 700; }
+        .qty-out { color: #e53e3e; font-weight: 700; }
+        
+        .product-name { font-weight: 600; color: #2d3748; }
+        .notes-text { font-size: 10px; color: #718096; }
+        
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: #a0aec0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <div class="header-logo">📊</div>
+            <h1>Rapport des Mouvements</h1>
+            <p>Suivi des Entrées et Sorties</p>
+        </div>
+        <div class="header-right">
+            <div>Date: {{ generated_at|date:"d/m/Y" }}</div>
+            <div>Heure: {{ generated_at|date:"H:i" }}</div>
+        </div>
+    </div>
+
+    <div class="summary">
+        <div class="summary-card primary">
+            <div class="summary-label">Total Mouvements</div>
+            <div class="summary-value">{{ total_movements }}</div>
+        </div>
+        <div class="summary-card in">
+            <div class="summary-label">Total Entrées</div>
+            <div class="summary-value">+{{ total_in }}</div>
+        </div>
+        <div class="summary-card out">
+            <div class="summary-label">Total Sorties</div>
+            <div class="summary-value">-{{ total_out }}</div>
+        </div>
+    </div>
+
+    <h3 class="section-title">Historique des Mouvements</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Date & Heure</th>
+                <th>Produit</th>
+                <th class="text-center">Type</th>
+                <th class="text-center">Quantité</th>
+                <th>Par</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for movement in movements %}
+            <tr>
+                <td>
+                    <div style="font-weight:600">{{ movement.date|date:"d/m/Y" }}</div>
+                    <div style="font-size:10px;color:#a0aec0">{{ movement.date|date:"H:i" }}</div>
+                </td>
+                <td><span class="product-name">{{ movement.product.name }}</span></td>
+                <td class="text-center">
+                    {% if movement.movement_type == 'IN' %}
+                    <span class="badge badge-in">Entrée</span>
+                    {% else %}
+                    <span class="badge badge-out">Sortie</span>
+                    {% endif %}
+                </td>
+                <td class="text-center">
+                    {% if movement.movement_type == 'IN' %}
+                    <span class="qty-in">+{{ movement.quantity }}</span>
+                    {% else %}
+                    <span class="qty-out">-{{ movement.quantity }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ movement.performed_by.username|default:"—" }}</td>
+                <td><span class="notes-text">{{ movement.notes|default:"—" }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        <span>📊 Gestion de Stock</span>
+        <span>Généré le {{ generated_at|date:"d/m/Y à H:i" }}</span>
+    </div>
+</body>
+</html>

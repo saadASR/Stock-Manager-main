@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block title %}Stock Movements - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2>Stock Movements</h2>
+        <p class="text-muted mb-0">Track inventory changes and history</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'movements_print' %}" class="btn btn-outline-secondary" target="_blank">
+            <i class="bi bi-printer me-2"></i>Print Report
+        </a>
+        {% if user.is_manager %}
+        <a href="{% url 'movement_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-2"></i>New Movement
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-lg-3">
+                <label class="form-label">Product</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-box-seam"></i></span>
+                    <input type="text" name="product" value="{{ product_search|default:'' }}" class="form-control" placeholder="Search product...">
+                </div>
+            </div>
+            <div class="col-lg-2">
+                <label class="form-label">Type</label>
+                <select name="movement_type" class="form-select">
+                    <option value="">All Types</option>
+                    <option value="IN" {% if request.GET.movement_type == 'IN' %}selected{% endif %}>Stock In</option>
+                    <option value="OUT" {% if request.GET.movement_type == 'OUT' %}selected{% endif %}>Stock Out</option>
+                </select>
+            </div>
+            <div class="col-lg-2">
+                <label class="form-label">From Date</label>
+                <input type="date" name="date_from" value="{{ date_from|default:'' }}" class="form-control">
+            </div>
+            <div class="col-lg-2">
+                <label class="form-label">To Date</label>
+                <input type="date" name="date_to" value="{{ date_to|default:'' }}" class="form-control">
+            </div>
+            <div class="col-lg-3">
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-funnel me-1"></i>Filter
+                    </button>
+                    <a href="{% url 'movement_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-transparent">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-arrow-left-right me-2"></i>Movement History</h5>
+            <span class="badge bg-primary">{{ movements.paginator.count|default:movements|length }} records</span>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Product</th>
+                        <th>Type</th>
+                        <th class="text-end">Quantity</th>
+                        <th>Performed By</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movement in movements %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="date-icon me-3">
+                                    <div class="day">{{ movement.date|date:"d" }}</div>
+                                    <div class="month">{{ movement.date|date:"M" }}</div>
+                                </div>
+                                <small class="text-muted">{{ movement.date|date:"H:i" }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            <strong>{{ movement.product.name }}</strong>
+                            <br><small class="text-muted">{{ movement.product.category.name|default:"Uncategorized" }}</small>
+                        </td>
+                        <td>
+                            {% if movement.movement_type == 'IN' %}
+                            <span class="badge bg-success-subtle text-success">
+                                <i class="bi bi-arrow-down-circle me-1"></i>Stock In
+                            </span>
+                            {% else %}
+                            <span class="badge bg-danger-subtle text-danger">
+                                <i class="bi bi-arrow-up-circle me-1"></i>Stock Out
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <span class="{% if movement.quantity > 0 %}text-success fw-bold{% else %}text-danger fw-bold{% endif %}">
+                                {% if movement.quantity > 0 %}+{% endif %}{{ movement.quantity }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="user-avatar-sm me-2">{{ movement.performed_by.username|slice:1|upper|default:"-" }}</div>
+                                {{ movement.performed_by.username|default:"-" }}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="text-muted">{{ movement.notes|default:"-"|truncatechars:30 }}</span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <div class="text-muted">
+                                <i class="bi bi-inbox display-4 d-block mb-3"></i>
+                                <p class="mb-0">No movements found</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% if movements.has_other_pages %}
+    <div class="card-footer bg-transparent border-0">
+        <nav>
+            <ul class="pagination mb-0 justify-content-center">
+                {% if movements.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ movements.previous_page_number }}{% if request.GET.product %}&product={{ request.GET.product }}{% endif %}{% if request.GET.movement_type %}&movement_type={{ request.GET.movement_type }}{% endif %}{% if request.GET.date_from %}&date_from={{ request.GET.date_from }}{% endif %}{% if request.GET.date_to %}&date_to={{ request.GET.date_to }}{% endif %}">Previous</a>
+                </li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">Page {{ movements.number }} of {{ movements.paginator.num_pages }}</span></li>
+                {% if movements.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ movements.next_page_number }}{% if request.GET.product %}&product={{ request.GET.product }}{% endif %}{% if request.GET.movement_type %}&movement_type={{ request.GET.movement_type }}{% endif %}{% if request.GET.date_from %}&date_from={{ request.GET.date_from }}{% endif %}{% if request.GET.date_to %}&date_to={{ request.GET.date_to }}{% endif %}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .date-icon {
+        width: 45px;
+        height: 45px;
+        background: var(--table-hover);
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+    .date-icon .day {
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--text-primary);
+    }
+    .date-icon .month {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+    }
+    .user-avatar-sm {
+        width: 28px;
+        height: 28px;
+        min-width: 28px;
+        background: linear-gradient(135deg, #e94560 0%, #dc2626 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 600;
+        font-size: 0.7rem;
+    }
+    .badge.bg-success-subtle {
+        background-color: rgba(34, 197, 94, 0.15) !important;
+        color: #22c55e !important;
+    }
+    .badge.bg-danger-subtle {
+        background-color: rgba(239, 68, 68, 0.15) !important;
+        color: #ef4444 !important;
+    }
+    .table > :not(caption) > * > th {
+        background: var(--table-hover);
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .card-header { border-bottom: 1px solid var(--card-border); }
+</style>
+{% endblock %}

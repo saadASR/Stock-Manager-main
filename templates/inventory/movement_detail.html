@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Movement Details - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2>Movement Details</h2>
+        <p class="text-muted mb-0">View movement information</p>
+    </div>
+    <a href="{% url 'movement_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Back to Movements
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Movement Information</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <tbody>
+                        <tr>
+                            <th width="35%">Product</th>
+                            <td>
+                                <strong>{{ movement.product.name }}</strong>
+                                <br><small class="text-muted">{{ movement.product.category.name|default:"Uncategorized" }}</small>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Movement Type</th>
+                            <td>
+                                {% if movement.movement_type == 'IN' %}
+                                <span class="badge bg-success-subtle text-success">
+                                    <i class="bi bi-arrow-down-circle me-1"></i>Stock In
+                                </span>
+                                {% else %}
+                                <span class="badge bg-danger-subtle text-danger">
+                                    <i class="bi bi-arrow-up-circle me-1"></i>Stock Out
+                                </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Quantity</th>
+                            <td>
+                                <span class="{% if movement.quantity > 0 %}text-success{% else %}text-danger{% endif %} fw-bold" style="font-size: 1.2rem;">
+                                    {% if movement.quantity > 0 %}+{% endif %}{{ movement.quantity }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Date & Time</th>
+                            <td>
+                                <i class="bi bi-calendar3 me-1 text-muted"></i>{{ movement.date|date:"F d, Y" }}
+                                <br><small class="text-muted">{{ movement.date|date:"H:i:s" }}</small>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Performed By</th>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="user-avatar-sm me-2">{{ movement.performed_by.username|slice:1|upper|default:"-" }}</div>
+                                    {{ movement.performed_by.username|default:"-" }}
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Notes</th>
+                            <td>{{ movement.notes|default:"-" }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-box-seam me-2"></i>Product Summary</h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="product-icon mx-auto mb-3">
+                    <i class="bi bi-box-seam-fill"></i>
+                </div>
+                <h5>{{ movement.product.name }}</h5>
+                <p class="text-muted mb-3">{{ movement.product.category.name|default:"Uncategorized" }}</p>
+                <hr>
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="text-muted small">Current Qty</div>
+                        <div class="fw-bold">{{ movement.product.quantity }}</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-muted small">Price</div>
+                        <div class="fw-bold">${{ movement.product.price }}</div>
+                    </div>
+                </div>
+                <hr>
+                <a href="{% url 'product_detail' movement.product.pk %}" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-eye me-2"></i>View Product
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .user-avatar-sm {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        background: linear-gradient(135deg, #e94560 0%, #dc2626 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 600;
+        font-size: 0.75rem;
+    }
+    .product-icon {
+        width: 70px;
+        height: 70px;
+        background: var(--table-hover);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: #e94560;
+    }
+    .badge.bg-success-subtle {
+        background-color: rgba(34, 197, 94, 0.15) !important;
+        color: #22c55e !important;
+    }
+    .badge.bg-danger-subtle {
+        background-color: rgba(239, 68, 68, 0.15) !important;
+        color: #ef4444 !important;
+    }
+    .text-success { color: #22c55e !important; }
+    .text-danger { color: #ef4444 !important; }
+    .card-header { border-bottom: 1px solid var(--card-border); }
+</style>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Product - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2>{{ action }} Product</h2>
+        <p class="text-muted mb-0">{% if action == 'Create' %}Add a new product to inventory{% else %}Update product information{% endif %}</p>
+    </div>
+    <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Back to Products
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-box-seam me-2"></i>Product Information</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Product Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-tag"></i></span>
+                                <input type="text" name="name" value="{{ form.name.value|default:'' }}" class="form-control" placeholder="Enter product name" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Category</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-folder"></i></span>
+                                <select name="category" class="form-select">
+                                    <option value="">Select Category</option>
+                                    {% for cat in categories %}
+                                    <option value="{{ cat.id }}" {% if form.category.value == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Description</label>
+                        <div class="input-group">
+                            <span class="input-group-text align-items-start"><i class="bi bi-text-paragraph mt-2"></i></span>
+                            <textarea name="description" class="form-control" rows="3" placeholder="Enter product description">{{ form.description.value|default:'' }}</textarea>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label">Quantity</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-hash"></i></span>
+                                <input type="number" name="quantity" value="{{ form.quantity.value|default:0 }}" class="form-control" min="0" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Price</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" name="price" value="{{ form.price.value|default:'' }}" class="form-control" placeholder="0.00" step="0.01" min="0" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Supplier</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-truck"></i></span>
+                                <input type="text" name="supplier" value="{{ form.supplier.value|default:'' }}" class="form-control" placeholder="Enter supplier name">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-2"></i>Save Product
+                        </button>
+                        <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-lightbulb me-2"></i>Tips</h5>
+            </div>
+            <div class="card-body">
+                <div class="tip-item mb-3">
+                    <h6><i class="bi bi-check-circle text-success me-1"></i>Product Name</h6>
+                    <small class="text-muted">Use a clear, descriptive name for easy identification.</small>
+                </div>
+                <div class="tip-item mb-3">
+                    <h6><i class="bi bi-check-circle text-success me-1"></i>Category</h6>
+                    <small class="text-muted">Organize products into categories for better management.</small>
+                </div>
+                <div class="tip-item mb-3">
+                    <h6><i class="bi bi-check-circle text-success me-1"></i>Stock Level</h6>
+                    <small class="text-muted">Products with less than 5 units are marked as low stock.</small>
+                </div>
+                <div class="tip-item">
+                    <h6><i class="bi bi-check-circle text-success me-1"></i>Pricing</h6>
+                    <small class="text-muted">Set competitive prices to maximize sales.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card-header { border-bottom: 1px solid var(--card-border); }
+    textarea.form-control { resize: vertical; min-height: 80px; }
+</style>
+{% endblock %}

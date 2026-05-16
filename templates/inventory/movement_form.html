@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Stock Movement - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2>{{ action }} Stock Movement</h2>
+        <p class="text-muted mb-0">{% if action == 'Create' %}Record a new stock movement{% else %}Update movement details{% endif %}</p>
+    </div>
+    <a href="{% url 'movement_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Back to Movements
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-arrow-left-right me-2"></i>Movement Details</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label">Product</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-box-seam"></i></span>
+                            {{ form.product }}
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Quantity</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-hash"></i></span>
+                                {{ form.quantity }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Movement Type</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-arrow-left-right"></i></span>
+                                {{ form.movement_type }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Notes</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-chat-text"></i></span>
+                            {{ form.notes }}
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-2"></i>Save Movement
+                        </button>
+                        <a href="{% url 'movement_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Quick Tips</h5>
+            </div>
+            <div class="card-body">
+                <div class="tip-item mb-3">
+                    <h6><span class="badge bg-success-subtle text-success me-2">Stock In</span></h6>
+                    <small class="text-muted">Use this when adding new inventory from suppliers or returns.</small>
+                </div>
+                <div class="tip-item mb-3">
+                    <h6><span class="badge bg-danger-subtle text-danger me-2">Stock Out</span></h6>
+                    <small class="text-muted">Use this when products are sold, damaged, or returned.</small>
+                </div>
+                <div class="tip-item">
+                    <h6><i class="bi bi-exclamation-triangle text-warning me-1"></i>Important</h6>
+                    <small class="text-muted">Ensure quantity is accurate before saving. This affects inventory levels.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .badge.bg-success-subtle {
+        background-color: rgba(34, 197, 94, 0.15) !important;
+        color: #22c55e !important;
+    }
+    .badge.bg-danger-subtle {
+        background-color: rgba(239, 68, 68, 0.15) !important;
+        color: #ef4444 !important;
+    }
+    .card-header { border-bottom: 1px solid var(--card-border); }
+    select.form-control, input.form-control {
+        background-color: var(--input-bg);
+        color: var(--text-primary);
+        border: 1px solid var(--input-border);
+        border-radius: 8px;
+        padding: 10px 15px;
+    }
+    select.form-control:focus, input.form-control:focus {
+        border-color: #e94560;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+    }
+</style>
+{% endblock %}

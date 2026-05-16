@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Category - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2>{{ action }} Category</h2>
+        <p class="text-muted mb-0">{% if action == 'Create' %}Add a new category to organize products{% else %}Update category information{% endif %}</p>
+    </div>
+    <a href="{% url 'category_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Back to Categories
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-folder me-2"></i>Category Information</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label">Category Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-tag"></i></span>
+                            <input type="text" name="name" value="{{ category.name|default:'' }}" class="form-control" placeholder="Enter category name" required>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Description</label>
+                        <div class="input-group">
+                            <span class="input-group-text align-items-start"><i class="bi bi-text-paragraph mt-2"></i></span>
+                            <textarea name="description" class="form-control" rows="3" placeholder="Enter category description">{{ category.description|default:'' }}</textarea>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-2"></i>Save Category
+                        </button>
+                        <a href="{% url 'category_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Tips</h5>
+            </div>
+            <div class="card-body">
+                <div class="tip-item mb-3">
+                    <h6><i class="bi bi-check-circle text-success me-1"></i>Category Name</h6>
+                    <small class="text-muted">Use a clear, descriptive name.</small>
+                </div>
+                <div class="tip-item">
+                    <h6><i class="bi bi-check-circle text-success me-1"></i>Description</h6>
+                    <small class="text-muted">Optional but helpful for identification.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card-header { border-bottom: 1px solid var(--card-border); }
+</style>
+{% endblock %}

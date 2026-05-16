@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block title %}Dashboard - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2>Dashboard</h2>
+        <p class="text-muted mb-0">Welcome back, {{ user.first_name|default:user.username }}! Here's your inventory overview.</p>
+    </div>
+    <div class="text-end">
+        <small class="text-muted d-block">{{ current_date|date:"l, F d, Y" }}</small>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted mb-1">Total Products</p>
+                        <h2 class="mb-0">{{ total_products }}</h2>
+                    </div>
+                    <div class="stat-icon bg-purple"><i class="bi bi-box-seam"></i></div>
+                </div>
+                <div class="mt-3">
+                    <a href="{% url 'product_list' %}" class="text-decoration-none small">View all products <i class="bi bi-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted mb-1">Employees</p>
+                        <h2 class="mb-0">{{ total_employees }}</h2>
+                    </div>
+                    <div class="stat-icon bg-success"><i class="bi bi-people"></i></div>
+                </div>
+                <div class="mt-3">
+                    <a href="{% url 'employee_list' %}" class="text-decoration-none small">View all employees <i class="bi bi-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100 border-danger">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted mb-1">Low Stock Items</p>
+                        <h2 class="mb-0 text-danger">{{ low_stock_count }}</h2>
+                    </div>
+                    <div class="stat-icon bg-danger"><i class="bi bi-exclamation-triangle"></i></div>
+                </div>
+                <div class="mt-3">
+                    <span class="badge bg-danger-subtle text-danger">Needs attention</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted mb-1">Total Movements</p>
+                        <h2 class="mb-0">{{ total_movements }}</h2>
+                    </div>
+                    <div class="stat-icon bg-info"><i class="bi bi-arrow-left-right"></i></div>
+                </div>
+                <div class="mt-3">
+                    <a href="{% url 'movement_list' %}" class="text-decoration-none small">View history <i class="bi bi-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header bg-transparent">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Stock Overview</h5>
+                </div>
+            </div>
+            <div class="card-body">
+                <canvas id="stockOverviewChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Stock by Category</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="categoryChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        {% if low_stock_products %}
+        <div class="card mb-4">
+            <div class="card-header bg-transparent border-0">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Low Stock Alert</h5>
+                    <span class="badge bg-danger">{{ low_stock_products|length }} items</span>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr><th>Product</th><th>Category</th><th>Qty</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            {% for product in low_stock_products|slice:5 %}
+                            <tr>
+                                <td><strong>{{ product.name }}</strong></td>
+                                <td><span class="badge bg-secondary-subtle">{{ product.category.name|default:"-" }}</span></td>
+                                <td><span class="text-danger fw-bold">{{ product.quantity }}</span></td>
+                                <td class="text-end"><a href="{% url 'product_detail' product.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% if low_stock_products|length > 5 %}
+            <div class="card-footer bg-transparent border-0 text-center">
+                <a href="{% url 'product_list' %}?filter=low" class="btn btn-sm btn-outline-warning">View All {{ low_stock_count }} Items</a>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-transparent border-0">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Movements</h5>
+                    <a href="{% url 'movement_list' %}" class="btn btn-sm btn-outline-secondary">View All</a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr><th>Product</th><th>Type</th><th>Qty</th><th>Date</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for movement in recent_movements|slice:5 %}
+                            <tr>
+                                <td><strong>{{ movement.product.name }}</strong></td>
+                                <td>
+                                    {% if movement.movement_type == 'IN' %}
+                                    <span class="badge bg-success-subtle text-success"><i class="bi bi-arrow-down me-1"></i>In</span>
+                                    {% else %}
+                                    <span class="badge bg-danger-subtle text-danger"><i class="bi bi-arrow-up me-1"></i>Out</span>
+                                    {% endif %}
+                                </td>
+                                <td class="{% if movement.quantity > 0 %}text-success{% else %}text-danger{% endif %}">
+                                    {% if movement.quantity > 0 %}+{% endif %}{{ movement.quantity }}
+                                </td>
+                                <td><small class="text-muted">{{ movement.date|date:"M d, H:i" }}</small></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center py-4 text-muted">No recent movements</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const isDark = document.body.getAttribute('data-theme') === 'dark';
+    const textColor = isDark ? '#e0e0e0' : '#1a1a2e';
+    const gridColor = isDark ? '#2d2d3a' : '#e9ecef';
+
+    new Chart(document.getElementById('stockOverviewChart'), {
+        type: 'line',
+        data: {
+            labels: {{ chart_labels|safe }},
+            datasets: [{
+                label: 'Stock In',
+                data: {{ stock_in_data|safe }},
+                borderColor: '#22c55e',
+                backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                fill: true,
+                tension: 0.4
+            }, {
+                label: 'Stock Out',
+                data: {{ stock_out_data|safe }},
+                borderColor: '#ef4444',
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'top', labels: { color: textColor } } },
+            scales: {
+                x: { ticks: { color: textColor }, grid: { color: gridColor } },
+                y: { ticks: { color: textColor }, grid: { color: gridColor } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'doughnut',
+        data: {
+            labels: {{ category_labels|safe }},
+            datasets: [{
+                data: {{ category_counts|safe }},
+                backgroundColor: ['#667eea', '#22c55e', '#f59e0b', '#ef4444', '#764ba2', '#06b6d4', '#84cc16', '#f97316']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom', labels: { color: textColor } } }
+        }
+    });
+</script>
+
+<style>
+    .stat-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+    .stat-icon {
+        width: 50px; height: 50px; min-width: 50px;
+        border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.3rem; color: #fff;
+    }
+    .stat-icon.bg-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; }
+    .stat-icon.bg-purple { background: #667eea !important; }
+    .stat-icon.bg-success { background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); }
+    .stat-icon.bg-danger { background: linear-gradient(135deg, #ef4444 0%, #764ba2 100%); }
+    .stat-icon.bg-info { background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); }
+    .badge.bg-danger-subtle { background-color: rgba(239, 68, 68, 0.15) !important; color: #ef4444 !important; }
+    .badge.bg-success-subtle { background-color: rgba(34, 197, 94, 0.15) !important; color: #22c55e !important; }
+    .badge.bg-secondary-subtle { background-color: var(--card-border) !important; color: var(--text-primary) !important; }
+    .badge.bg-danger { background-color: #ef4444 !important; color: #fff !important; }
+    .badge.bg-warning { background-color: #f59e0b !important; color: #fff !important; }
+    .badge.bg-success { background-color: #22c55e !important; color: #fff !important; }
+    .text-danger { color: #ef4444 !important; }
+    .text-success { color: #22c55e !important; }
+    .card { border: 1px solid var(--card-border); }
+    .card-header { border-bottom: 1px solid var(--card-border); }
+    h2 { font-weight: 700; }
+    .text-purple { color: #667eea !important; }
+    tr td { color: var(--text-primary); }
+    tr th { color: var(--text-secondary); }
+    small.text-muted { color: var(--text-secondary) !important; }
+    strong { color: var(--text-primary); }
+</style>
+{% endblock %}

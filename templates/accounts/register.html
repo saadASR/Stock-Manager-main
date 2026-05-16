@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-icon"><i class="bi bi-box-seam"></i></div>
+            <h3>Stock Manager</h3>
+            <p>Create your account</p>
+        </div>
+        <div class="auth-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Username</label>
+                        <input type="text" name="username" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">First Name</label>
+                        <input type="text" name="first_name" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" name="last_name" class="form-control" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Role</label>
+                    <select name="role" class="form-select" required>
+                        <option value="employee">Employee</option>
+                        <option value="manager">Manager</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password1" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" name="password2" class="form-control" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2">Create Account</button>
+            </form>
+            <div class="auth-footer">
+                <a href="{% url 'login' %}">Already have an account? Sign In</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body[data-theme="light"] .auth-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    }
+    
+    body[data-theme="dark"] .auth-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #0a0a12 0%, #12121a 50%, #0a0a12 100%);
+    }
+    
+    .auth-card {
+        width: 500px;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 16px;
+    }
+    
+    .auth-header {
+        background: linear-gradient(135deg, #e94560 0%, #e94560 100%);
+        padding: 40px 30px;
+        text-align: center;
+        color: #fff;
+    }
+    
+    .auth-icon {
+        width: 70px; height: 70px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        font-size: 2rem;
+    }
+    
+    .auth-body { padding: 30px; }
+    .auth-footer { text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--card-border); }
+    .auth-footer a { color: #e94560; text-decoration: none; }
+</style>
+{% endblock %}

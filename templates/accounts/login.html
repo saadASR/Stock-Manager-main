@@ -1,0 +1,365 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+    <div class="login-brand-side">
+        <div class="brand-content">
+            <div class="brand-logo">
+                <i class="bi bi-box-seam-fill"></i>
+            </div>
+            <h1>Stock Manager</h1>
+            <p>Manage your inventory with ease. Track products, employees, and stock movements all in one place.</p>
+            <div class="brand-features">
+                <div class="feature"><i class="bi bi-check-circle-fill"></i> Real-time tracking</div>
+                <div class="feature"><i class="bi bi-check-circle-fill"></i> Employee management</div>
+                <div class="feature"><i class="bi bi-check-circle-fill"></i> Stock analytics</div>
+            </div>
+        </div>
+        <div class="brand-pattern"></div>
+    </div>
+    <div class="login-form-side">
+        <div class="form-container">
+            <div class="form-header">
+                <h2>Welcome back</h2>
+                <p>Enter your credentials to access your account</p>
+            </div>
+            <form method="post" class="login-form">
+                {% csrf_token %}
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+                <div class="input-group-custom">
+                    <label for="username">Username</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-person"></i>
+                        <input type="text" name="username" id="username" placeholder="Enter your username" required>
+                    </div>
+                </div>
+                <div class="input-group-custom">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-lock"></i>
+                        <input type="password" name="password" id="password" placeholder="Enter your password" required>
+                        <button type="button" class="toggle-password" onclick="togglePassword()">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-options">
+                    <label class="checkbox-wrapper">
+                        <input type="checkbox">
+                        <span class="checkmark"></span>
+                        Remember me
+                    </label>
+                    <a href="#" class="forgot-link">Forgot password?</a>
+                </div>
+                <button type="submit" class="btn-submit">
+                    Sign In
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword() {
+        const passwordInput = document.getElementById('password');
+        const icon = document.querySelector('.toggle-password i');
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            icon.classList.replace('bi-eye', 'bi-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            icon.classList.replace('bi-eye-slash', 'bi-eye');
+        }
+    }
+</script>
+
+<style>
+    .login-wrapper {
+        display: flex;
+        min-height: 100vh;
+        width: 100%;
+    }
+
+    .login-brand-side {
+        flex: 1;
+        background: linear-gradient(135deg, #1e3a5f 0%, #0d1b2a 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        padding: 40px;
+    }
+
+    body[data-theme="light"] .login-brand-side {
+        background: linear-gradient(135deg, #1e3a5f 0%, #0d1b2a 100%);
+    }
+
+    body[data-theme="dark"] .login-brand-side {
+        background: linear-gradient(135deg, #0a0a12 0%, #12121a 50%, #0a0a12 100%);
+    }
+
+    .brand-pattern {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: radial-gradient(circle at 25% 25%, rgba(255,255,255,0.05) 2px, transparent 2px);
+        background-size: 50px 50px;
+    }
+
+    .brand-content {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        color: #fff;
+        max-width: 400px;
+    }
+
+    .brand-logo {
+        width: 90px;
+        height: 90px;
+        background: linear-gradient(135deg, #e94560 0%, #e94560 100%);
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 30px;
+        font-size: 2.5rem;
+        color: #fff;
+        box-shadow: 0 20px 40px rgba(233, 69, 96, 0.3);
+    }
+
+    .brand-content h1 {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .brand-content p {
+        opacity: 0.8;
+        line-height: 1.6;
+        margin-bottom: 40px;
+    }
+
+    .brand-features {
+        text-align: left;
+    }
+
+    .feature {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 15px;
+        font-size: 1rem;
+        opacity: 0.9;
+    }
+
+    .feature i {
+        color: #22c55e;
+        font-size: 1.2rem;
+    }
+
+    .login-form-side {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px;
+        background: var(--bg-body);
+    }
+
+    .form-container {
+        width: 100%;
+        max-width: 420px;
+    }
+
+    .form-header {
+        margin-bottom: 35px;
+    }
+
+    .form-header h2 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: var(--text-primary);
+    }
+
+    .form-header p {
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    .input-group-custom {
+        margin-bottom: 24px;
+    }
+
+    .input-group-custom label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 8px;
+        color: var(--text-primary);
+        font-size: 0.9rem;
+    }
+
+    .input-wrapper {
+        position: relative;
+    }
+
+    .input-wrapper i {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+    }
+
+    .input-wrapper input {
+        width: 100%;
+        padding: 14px 16px 14px 48px;
+        border: 1px solid var(--input-border);
+        border-radius: 10px;
+        font-size: 1rem;
+        background: var(--input-bg);
+        color: var(--text-primary);
+        transition: all 0.2s ease;
+    }
+
+    .input-wrapper input:focus {
+        outline: none;
+        border-color: #e94560;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+    }
+
+    .input-wrapper input::placeholder {
+        color: var(--text-secondary);
+        opacity: 0.6;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .toggle-password:hover {
+        color: var(--text-primary);
+    }
+
+    .form-options {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 28px;
+    }
+
+    .checkbox-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .checkbox-wrapper input {
+        width: 18px;
+        height: 18px;
+        accent-color: #e94560;
+    }
+
+    .forgot-link {
+        color: #e94560;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .forgot-link:hover {
+        text-decoration: underline;
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #e94560 0%, #dc2626 100%);
+        border: none;
+        border-radius: 10px;
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-submit i {
+        transition: transform 0.3s ease;
+    }
+
+    .btn-submit:hover i {
+        transform: translateX(5px);
+    }
+
+    .form-footer {
+        text-align: center;
+        margin-top: 30px;
+    }
+
+    .form-footer p {
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    .form-footer a {
+        color: #e94560;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .form-footer a:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 992px) {
+        .login-wrapper {
+            flex-direction: column;
+        }
+        .login-brand-side {
+            padding: 60px 30px;
+        }
+        .brand-content {
+            max-width: 100%;
+        }
+        .brand-features {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} User - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2>{{ action }} User</h2>
+        <p class="text-muted mb-0">{% if action == 'Create' %}Create a new user account{% else %}Update user information{% endif %}</p>
+    </div>
+    <a href="{% url 'user_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Back to Users
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-person-vcard me-2"></i>User Information</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Username</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-at"></i></span>
+                                <input type="text" name="username" value="{{ selected_user.username|default:'' }}" class="form-control" placeholder="Enter username" {% if action == 'Update' %}readonly{% endif %} required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input type="email" name="email" value="{{ selected_user.email|default:'' }}" class="form-control" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">First Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                <input type="text" name="first_name" value="{{ selected_user.first_name|default:'' }}" class="form-control">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Name</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                <input type="text" name="last_name" value="{{ selected_user.last_name|default:'' }}" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                    {% if action == 'Create' %}
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                <input type="password" name="password1" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Confirm Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                                <input type="password" name="password2" class="form-control" required>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="mb-4">
+                        <label class="form-label">User Role</label>
+<select name="role" class="form-select" required>
+                        <option value="">Select Role</option>
+                        <option value="manager" {% if selected_user.role == 'manager' %}selected{% endif %}>Manager</option>
+                        <option value="employee" {% if selected_user.role == 'employee' %}selected{% endif %}>Employee</option>
+                        {% if request.user.is_admin %}
+                        <option value="admin" {% if selected_user.role == 'admin' %}selected{% endif %}>Admin</option>
+                        {% endif %}
+                    </select>
+                        <small class="text-muted">Select the appropriate role for this user</small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-2"></i>Save User
+                        </button>
+                        <a href="{% url 'user_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Role Permissions</h5>
+            </div>
+            <div class="card-body">
+                <div class="role-info mb-3">
+                    <h6><span class="badge bg-success-subtle text-success me-2">Employee</span></h6>
+                    <small class="text-muted">Can view products and inventory movements. Cannot modify data.</small>
+                </div>
+                <div class="role-info mb-3">
+                    <h6><span class="badge bg-warning-subtle text-warning me-2">Manager</span></h6>
+                    <small class="text-muted">Can manage products, categories, and stock operations.</small>
+                </div>
+                <div class="role-info">
+                    <h6><span class="badge bg-danger-subtle text-danger me-2">Admin</span></h6>
+                    <small class="text-muted">Full access to all features including user management.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .badge.bg-danger-subtle { background-color: rgba(239, 68, 68, 0.15) !important; }
+    .badge.bg-warning-subtle { background-color: rgba(245, 158, 11, 0.15) !important; }
+    .badge.bg-success-subtle { background-color: rgba(34, 197, 94, 0.15) !important; }
+    .card-header { border-bottom: 1px solid var(--card-border); }
+</style>
+{% endblock %}

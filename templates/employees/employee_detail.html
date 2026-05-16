@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ employee.get_full_name }} - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div><h2>{{ employee.get_full_name }}</h2><p class="text-muted">Employee Profile</p></div>
+    {% if user.is_admin %}
+    <div>
+        <a href="{% url 'employee_update' employee.pk %}" class="btn btn-warning"><i class="bi bi-pencil me-1"></i>Edit</a>
+        <a href="{% url 'employee_delete' employee.pk %}" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Delete</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card text-center h-100">
+            <div class="card-header border-0 py-4">
+                <div class="avatar-large mx-auto mb-3">{{ employee.first_name|slice:1|upper }}{{ employee.last_name|slice:1|upper }}</div>
+                <h4 class="mb-1">{{ employee.get_full_name }}</h4>
+                <span class="badge bg-primary">{{ employee.position }}</span>
+            </div>
+            <div class="card-body">
+                <div class="row g-3 text-start">
+                    <div class="col-6">
+                        <div class="p-3 rounded bg-light-subtle">
+                            <small class="text-muted d-block">Phone</small>
+                            <strong>{{ employee.phone_number }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded bg-light-subtle">
+                            <small class="text-muted d-block">Salary</small>
+                            <strong>{{ employee.salary| floatformat:2 }}</strong> <small class="text-muted">USD</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer border-0 bg-transparent">
+                <a href="mailto:{{ employee.email }}" class="btn btn-outline-primary w-100"><i class="bi bi-envelope me-2"></i>Send Email</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div class="stat-icon mx-auto mb-2 bg-primary"><i class="bi bi-calendar-check"></i></div>
+                        <div class="text-muted small">HIRE DATE</div>
+                        <h5 class="mb-0">{{ employee.hire_date }}</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div class="stat-icon mx-auto mb-2 bg-success"><i class="bi bi-clock-history"></i></div>
+                        <div class="text-muted small">YEARS OF SERVICE</div>
+                        <h5 class="mb-0">{{ employee.years_of_service }} Years</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header border-0 py-3"><h5 class="mb-0"><i class="bi bi-person-vcard me-2"></i>Employee Information</h5></div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <tbody>
+                        <tr><th width="35%">Full Name</th><td>{{ employee.first_name }} {{ employee.last_name }}</td></tr>
+                        <tr><th>Email Address</th><td><a href="mailto:{{ employee.email }}">{{ employee.email }}</a></td></tr>
+                        <tr><th>Phone Number</th><td>{{ employee.phone_number }}</td></tr>
+                        <tr><th>Position</th><td><span class="badge bg-primary">{{ employee.position }}</span></td></tr>
+                        <tr><th>Annual Salary</th><td><strong>{{ employee.salary| floatformat:2 }}</strong> <small class="text-muted">USD</small></td></tr>
+                        <tr><th>Hire Date</th><td>{{ employee.hire_date }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-large {
+        width: 120px; height: 120px;
+        background: linear-gradient(135deg, #e94560 0%, #dc2626 100%);
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        color: #fff; font-weight: 600; font-size: 2.5rem;
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+    .stat-icon {
+        width: 60px; height: 60px;
+        border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.5rem; color: #fff;
+    }
+    .bg-primary { background: #e94560 !important; }
+    .bg-success { background: #22c55e !important; }
+    .bg-light-subtle {
+        background-color: var(--table-hover);
+        border-radius: 8px;
+    }
+</style>
+{% endblock %}

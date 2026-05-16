@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}Users - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2>Users</h2>
+        <p class="text-muted mb-0">Manage system users and permissions</p>
+    </div>
+    <a href="{% url 'user_create' %}" class="btn btn-primary">
+        <i class="bi bi-person-plus me-2"></i>Add User
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-lg-5">
+                <label class="form-label">Search</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" value="{{ search_query|default:'' }}" class="form-control" placeholder="Search by name or email...">
+                </div>
+            </div>
+            <div class="col-lg-3">
+                <label class="form-label">Role</label>
+                <select name="role" class="form-select">
+                    <option value="">All Roles</option>
+                    <option value="admin" {% if request.GET.role == 'admin' %}selected{% endif %}>Admin</option>
+                    <option value="manager" {% if request.GET.role == 'manager' %}selected{% endif %}>Manager</option>
+                    <option value="employee" {% if request.GET.role == 'employee' %}selected{% endif %}>Employee</option>
+                </select>
+            </div>
+            <div class="col-lg-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-funnel me-1"></i>Filter
+                </button>
+            </div>
+            <div class="col-lg-2">
+                <a href="{% url 'user_list' %}" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-transparent border-0 pt-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-people me-2"></i>All Users</h5>
+            <span class="badge bg-primary">{{ users.paginator.count|default:users|length }} users</span>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Joined</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar me-3">{{ user.username|slice:1|upper }}</div>
+                                <div>
+                                    <strong>{{ user.username }}</strong>
+                                    <br><small class="text-muted">{{ user.first_name|default:'-' }} {{ user.last_name|default:'' }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="mailto:{{ user.email }}" class="text-decoration-none">{{ user.email }}</a>
+                        </td>
+                        <td>
+                            {% if user.role == 'admin' %}
+                            <span class="badge bg-danger-subtle text-danger"><i class="bi bi-shield-check me-1"></i>Admin</span>
+                            {% elif user.role == 'manager' %}
+                            <span class="badge bg-warning-subtle text-warning"><i class="bi bi-briefcase me-1"></i>Manager</span>
+                            {% else %}
+                            <span class="badge bg-success-subtle text-success"><i class="bi bi-person me-1"></i>Employee</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="text-muted">{{ user.date_joined|date:"M d, Y" }}</span>
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group">
+                                <a href="{% url 'user_update' user.pk %}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'user_delete' user.pk %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <div class="text-muted">
+                                <i class="bi bi-inbox display-4 d-block mb-3"></i>
+                                <p class="mb-0">No users found</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% if users.has_other_pages %}
+    <div class="card-footer bg-transparent border-0">
+        <nav>
+            <ul class="pagination mb-0 justify-content-center">
+                {% if users.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ users.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.role %}&role={{ request.GET.role }}{% endif %}">Previous</a></li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link">Page {{ users.number }} of {{ users.paginator.num_pages }}</span></li>
+                {% if users.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ users.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.role %}&role={{ request.GET.role }}{% endif %}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .avatar {
+        width: 45px;
+        height: 45px;
+        min-width: 45px;
+        background: linear-gradient(135deg, #e94560 0%, #dc2626 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    .btn-group .btn {
+        padding: 0.4rem 0.6rem;
+    }
+    .badge.bg-danger-subtle { background-color: rgba(239, 68, 68, 0.15) !important; }
+    .badge.bg-warning-subtle { background-color: rgba(245, 158, 11, 0.15) !important; }
+    .badge.bg-success-subtle { background-color: rgba(34, 197, 94, 0.15) !important; }
+    .table > :not(caption) > * > th {
+        background: var(--table-hover);
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+</style>
+{% endblock %}

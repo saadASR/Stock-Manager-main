@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Rapport des Produits</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1.5cm;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 11px;
+            color: #2d3748;
+            line-height: 1.4;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+        .header-left h1 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .header-left p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        .header-right {
+            text-align: right;
+            font-size: 10px;
+            opacity: 0.9;
+        }
+        .logo {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .summary-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .summary-card.primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+        }
+        .summary-card.warning {
+            border-left: 4px solid #f6ad55;
+        }
+        .summary-card.danger {
+            border-left: 4px solid #fc8181;
+        }
+        .summary-card.success {
+            border-left: 4px solid #68d391;
+        }
+        .summary-card .label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            opacity: 0.7;
+        }
+        .summary-card .value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .summary-card.primary .value {
+            color: white;
+        }
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #667eea;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        th {
+            color: white;
+            padding: 12px 10px;
+            text-align: left;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        th.text-center { text-align: center; }
+        th.text-end { text-align: right; }
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        tr:hover {
+            background: #f7fafc;
+        }
+        tr:nth-child(even) {
+            background: #fafbfc;
+        }
+        .text-center { text-align: center; }
+        .text-end { text-align: right; }
+        .text-success { color: #38a169; font-weight: 600; }
+        .text-warning { color: #dd6b20; font-weight: 600; }
+        .text-danger { color: #e53e3e; font-weight: 600; }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 9px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-success { background: #c6f6d5; color: #22543d; }
+        .badge-warning { background: #feebc8; color: #744210; }
+        .badge-danger { background: #fed7d7; color: #742a2a; }
+        .product-name {
+            font-weight: 600;
+            color: #2d3748;
+        }
+        .product-desc {
+            font-size: 10px;
+            color: #718096;
+            margin-top: 2px;
+        }
+        .category-tag {
+            background: #edf2f7;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            color: #4a5568;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: #a0aec0;
+        }
+        .footer-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .footer-logo {
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <div class="logo">📦</div>
+            <h1>Rapport des Produits</h1>
+            <p>Inventaire et Gestion de Stock</p>
+        </div>
+        <div class="header-right">
+            <div>Date: {{ generated_at|date:"d/m/Y" }}</div>
+            <div>Heure: {{ generated_at|date:"H:i" }}</div>
+        </div>
+    </div>
+
+    <div class="summary">
+        <div class="summary-card primary">
+            <div class="label">Total Produits</div>
+            <div class="value">{{ total_products }}</div>
+        </div>
+        <div class="summary-card success">
+            <div class="label">Valeur Totale</div>
+            <div class="value">${{ total_value|floatformat:2 }}</div>
+        </div>
+        <div class="summary-card warning">
+            <div class="label">Stock Faible</div>
+            <div class="value text-warning">{{ low_stock }}</div>
+        </div>
+        <div class="summary-card danger">
+            <div class="label">Rupture de Stock</div>
+            <div class="value text-danger">{{ out_of_stock }}</div>
+        </div>
+    </div>
+
+    <h3 class="section-title">Liste des Produits</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Produit</th>
+                <th>Catégorie</th>
+                <th class="text-center">Qté</th>
+                <th class="text-end">Prix</th>
+                <th>Fournisseur</th>
+                <th class="text-center">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td>
+                    <div class="product-name">{{ product.name }}</div>
+                    <div class="product-desc">{{ product.description|truncatechars:40|default:"" }}</div>
+                </td>
+                <td><span class="category-tag">{{ product.category.name|default:"—" }}</span></td>
+                <td class="text-center">
+                    {% if product.quantity == 0 %}
+                    <span class="text-danger">{{ product.quantity }}</span>
+                    {% elif product.is_low_stock %}
+                    <span class="text-warning">{{ product.quantity }}</span>
+                    {% else %}
+                    <span class="text-success">{{ product.quantity }}</span>
+                    {% endif %}
+                </td>
+                <td class="text-end">${{ product.price }}</td>
+                <td>{{ product.supplier|default:"—" }}</td>
+                <td class="text-center">
+                    {% if product.quantity == 0 %}
+                    <span class="badge badge-danger">Rupture</span>
+                    {% elif product.is_low_stock %}
+                    <span class="badge badge-warning">Faible</span>
+                    {% else %}
+                    <span class="badge badge-success">En Stock</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        <div class="footer-left">
+            <span class="footer-logo">📦</span>
+            <span>Gestion de Stock</span>
+        </div>
+        <div>Généré le {{ generated_at|date:"d/m/Y à H:i" }}</div>
+    </div>
+</body>
+</html>

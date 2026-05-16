@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Employee - Stock Manager{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2>Delete Employee</h2>
+        <p class="text-muted mb-0">Confirm deletion</p>
+    </div>
+    <a href="{% url 'employee_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Back to Employees
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card text-center">
+            <div class="card-body py-5">
+                <div class="delete-icon mx-auto mb-4">
+                    <i class="bi bi-trash"></i>
+                </div>
+                <h4>Are you sure?</h4>
+                <p class="text-muted mb-4">You are about to delete <strong>{{ employee.get_full_name }}</strong>. This action cannot be undone and all related data will be removed.</p>
+                <div class="employee-preview p-3 mb-4">
+                    <div class="d-flex align-items-center">
+                        <div class="employee-avatar me-3">{{ employee.first_name|slice:1|upper }}</div>
+                        <div class="text-start">
+                            <strong>{{ employee.get_full_name }}</strong>
+                            <br><small class="text-muted">{{ employee.position }} | {{ employee.salary| floatformat:2 }} USD</small>
+                        </div>
+                    </div>
+                </div>
+                <form method="post" class="d-flex gap-2 justify-content-center">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-2"></i>Yes, Delete
+                    </button>
+                    <a href="{% url 'employee_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .delete-icon {
+        width: 100px;
+        height: 100px;
+        background: rgba(239, 68, 68, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: #ef4444;
+    }
+    .employee-avatar {
+        width: 60px;
+        height: 60px;
+        min-width: 60px;
+        background: linear-gradient(135deg, #e94560 0%, #dc2626 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 600;
+        font-size: 1.3rem;
+    }
+    .employee-preview {
+        background: var(--table-hover);
+        border-radius: 12px;
+    }
+</style>
+{% endblock %}
